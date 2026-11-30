@@ -14,3 +14,26 @@ As a shopper, I want to log in so that I can browse and buy products.
 | AC-1.4 | A missing username is rejected with "Username is required" | `tests/login.spec.ts` |
 | AC-1.5 | A missing password is rejected with "Password is required" | `tests/login.spec.ts` |
 | AC-1.6 | A visitor who is not logged in cannot open the products page directly | `tests/login.spec.ts` |
+
+
+## US-2 Cart
+
+As a shopper, I want to collect products in a cart so that I can buy them together.
+
+| ID | Acceptance criterion | Test |
+|---|---|---|
+| AC-2.1 | Adding products updates the cart badge count | `tests/cart.spec.ts` |
+| AC-2.2 | Added products appear in the cart | `tests/cart.spec.ts` |
+| AC-2.3 | Removing a product removes it from the cart and updates the badge | `tests/cart.spec.ts` |
+
+## US-3 Checkout
+
+As a shopper, I want to check out so that I can place my order.
+
+| ID | Acceptance criterion | Test |
+|---|---|---|
+| AC-3.1 | Checkout is refused when the first name is missing | `tests/checkout.spec.ts` |
+| AC-3.2 | Checkout is refused when the last name is missing | `tests/checkout.spec.ts` |
+| AC-3.3 | Checkout is refused when the postal code is missing | `tests/checkout.spec.ts` |
+| AC-3.4 | The overview item total equals the sum of item prices, and the total equals item total plus tax | `tests/checkout.spec.ts` |
+| AC-3.5 | Finishing the order shows the confirmation | `tests/checkout.spec.ts` |

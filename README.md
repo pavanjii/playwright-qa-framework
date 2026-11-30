@@ -81,3 +81,5 @@ $env:BASE_URL = "https://example.com"; npx playwright test
 
 - Cart and checkout tests with new page objects
 - API tests against Restful-Booker in the same framework
+
+![Playwright Tests](https://github.com/pavanjii/playwright-qa-framework/actions/workflows/playwright.yml/badge.svg)
