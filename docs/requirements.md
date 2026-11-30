@@ -37,3 +37,21 @@ As a shopper, I want to check out so that I can place my order.
 | AC-3.3 | Checkout is refused when the postal code is missing | `tests/checkout.spec.ts` |
 | AC-3.4 | The overview item total equals the sum of item prices, and the total equals item total plus tax | `tests/checkout.spec.ts` |
 | AC-3.5 | Finishing the order shows the confirmation | `tests/checkout.spec.ts` |
+## US-4 Bookings API (Restful-Booker, https://restful-booker.herokuapp.com)
+
+As an API client, I want to manage bookings so that reservations can be created, read, changed and removed.
+
+| ID | Acceptance criterion | Test |
+|---|---|---|
+| AC-4.1 | The service is up | `tests/api/booking.spec.ts` |
+| AC-4.2 | Valid admin credentials return a token | `tests/api/booking.spec.ts` |
+| AC-4.3 | Bad credentials do not return a token | `tests/api/booking.spec.ts` |
+| AC-4.4 | Creating a booking returns an id and echoes the data | `tests/api/booking.spec.ts` |
+| AC-4.5 | A created booking can be read back | `tests/api/booking.spec.ts` |
+| AC-4.6 | A full update replaces the stored booking | `tests/api/booking.spec.ts` |
+| AC-4.7 | A partial update changes only the given fields | `tests/api/booking.spec.ts` |
+| AC-4.8 | Updating without a token is forbidden and changes nothing | `tests/api/booking.spec.ts` |
+| AC-4.9 | Deleting a booking removes it | `tests/api/booking.spec.ts` |
+| AC-4.10 | An unknown booking id returns 404 | `tests/api/booking.spec.ts` |
+
+These criteria were written from the observed behaviour of the public practice API, not from a supplied specification.

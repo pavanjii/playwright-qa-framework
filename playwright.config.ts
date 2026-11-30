@@ -18,8 +18,19 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+    { name: 'chromium', testIgnore: '**/api/**', use: { ...devices['Desktop Chrome'] } },
+    { name: 'firefox', testIgnore: '**/api/**', use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testIgnore: '**/api/**', use: { ...devices['Desktop Safari'] } },
+    {
+      name: 'api',
+      testMatch: '**/api/**/*.spec.ts',
+      use: {
+        baseURL: process.env.BOOKER_URL ?? 'https://restful-booker.herokuapp.com',
+        extraHTTPHeaders: {
+          Accept: 'application/json',
+          'Content-Type': 'application/json',
+        },
+      },
+    },
   ],
 });
