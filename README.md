@@ -1,34 +1,45 @@
 ![Playwright Tests](https://github.com/pavanjii/playwright-qa-framework/actions/workflows/playwright.yml/badge.svg)
 
-# Playwright QA framework (Sauce Demo)
+# Playwright QA framework (UI and API)
 
-UI test automation for [Sauce Demo](https://www.saucedemo.com), a public practice shop, written in TypeScript with Playwright. It uses the Page Object Model and fixtures, ties each test to an acceptance criterion, and runs in Chromium, Firefox, and WebKit.
+Test automation written in TypeScript with Playwright, covering two public practice systems:
+
+- **UI:** [Sauce Demo](https://www.saucedemo.com), a practice online shop. Tests use the Page Object Model and fixtures and run in Chromium, Firefox, and WebKit.
+- **API:** [Restful-Booker](https://restful-booker.herokuapp.com), a practice booking REST API. Tests use a small reusable client class and run as their own Playwright project.
+
+Every test is tied to an acceptance criterion in `docs/requirements.md`.
 
 ## Status
 
-| Area | Status |
-|---|---|
-| Login (US-1) | 6 tests |
-| Cart (US-2) | 3 tests |
-| Checkout (US-3) | 5 tests |
-| **Total** | **14 tests, each run in 3 browsers: 42 passing (about 50 seconds locally)** |
-| API tests (Restful-Booker) | Not written yet |
-| CI | GitHub Actions workflow runs the suite on every push and pull request (see the Actions tab) |
+| Area | Tests | Runs |
+|---|---|---|
+| Login (US-1) | 6 | 18 (3 browsers) |
+| Cart (US-2) | 3 | 9 |
+| Checkout (US-3) | 5 | 15 |
+| Bookings API (US-4) | 10 | 10 |
+| **Total** | **24** | **52 passing (about 1 minute locally)** |
+
+CI: a GitHub Actions workflow runs the whole suite on every push and pull request (see the Actions tab and the badge above).
 
 ## Project layout
 
 ```
-playwright.config.ts          # base URL, browsers, timeouts, workers, reporters
-data/users.ts                 # test users (the public ones shown on the Sauce Demo login page)
-data/shop.ts                  # product names and customer details used by the tests
+playwright.config.ts          # base URLs, browsers, the api project, timeouts, workers, reporters
+data/users.ts                 # UI test users (the public ones shown on the Sauce Demo login page)
+data/shop.ts                  # product names and customer details used by the UI tests
+data/api.ts                   # Restful-Booker admin credentials (published in its docs; env overrides)
 pages/LoginPage.ts            # page object: login form
 pages/InventoryPage.ts        # page object: products page
 pages/CartPage.ts             # page object: cart
 pages/CheckoutPage.ts         # page object: checkout form
-tests/fixtures.ts             # page-object fixtures and a loggedIn fixture
-tests/login.spec.ts           # login tests
-tests/cart.spec.ts            # cart tests
-tests/checkout.spec.ts        # checkout tests
+api/bookingClient.ts          # API client: ping, token, create, get, update, patch, delete
+api/bookingData.ts            # builder for booking test data
+tests/fixtures.ts             # UI fixtures: page objects and a loggedIn fixture
+tests/login.spec.ts           # UI login tests
+tests/cart.spec.ts            # UI cart tests
+tests/checkout.spec.ts        # UI checkout tests
+tests/api/fixtures.ts         # API fixtures: client, auth token, self-cleaning booking creator
+tests/api/booking.spec.ts     # bookings API tests
 utils/money.ts                # turns text like "Item total: $39.98" into a number
 docs/requirements.md          # user stories and acceptance criteria
 .github/workflows/playwright.yml
@@ -36,14 +47,28 @@ docs/requirements.md          # user stories and acceptance criteria
 
 ## Design choices
 
-- **Page Object Model.** Each page's locators and actions live in one class, so a UI change is one edit.
-- **Fixtures.** `tests/fixtures.ts` gives every test ready-made page objects. Tests that need a logged-in shopper ask for the `loggedIn` fixture, which signs in as the standard user.
-- **Data-driven failure cases.** The login failures and the missing-field checkout failures each come from one data table and one test body.
+**Shared**
+
 - **Requirements traceability.** Test titles start with an acceptance-criterion ID (for example `[AC-3.4]`), and `docs/requirements.md` maps each ID to its test.
-- **Computed expectations.** The order-overview test reads the item prices from the page and checks the arithmetic (item total equals the sum of prices, and total equals item total plus tax), so it does not depend on hard-coded amounts.
 - **Web-first assertions.** Playwright's `expect` waits and retries automatically, so the tests use no manual sleeps.
-- **Config.** `testIdAttribute` is set to `data-test` (the attribute Sauce Demo uses), so locators use `getByTestId`. The base URL can be overridden with `BASE_URL`. Traces are recorded on the first retry, screenshots on failure, and the HTML report is written without opening automatically. Retries (2) and a single worker apply only when the `CI` environment variable is set.
-- **Timeouts and workers tuned for a public site.** Checks and actions wait up to 15 seconds, a test up to 60 seconds, and 3 tests run in parallel locally. Six parallel workers made the demo site and the test machine slow enough to cause timeouts.
+- **Separate `api` project.** API tests run once, not once per browser. The three browser projects ignore `tests/api`.
+- **Config.** Base URLs can be overridden with `BASE_URL` (UI) and `BOOKER_URL` (API). Traces are recorded on the first retry, screenshots on failure, and the HTML report is written without opening automatically. Retries (2) and a single worker apply only when the `CI` environment variable is set.
+- **Timeouts and workers tuned for public sites.** Checks and actions wait up to 15 seconds, a test up to 60 seconds, and 3 tests run in parallel locally. Six parallel workers made the demo site and the test machine slow enough to cause timeouts.
+
+**UI**
+
+- **Page Object Model.** Each page's locators and actions live in one class, so a UI change is one edit.
+- **Fixtures.** Tests get ready-made page objects. Tests that need a logged-in shopper ask for the `loggedIn` fixture.
+- **Data-driven failure cases.** The login failures and the missing-field checkout failures each come from one data table and one test body.
+- **Computed expectations.** The order-overview test reads the prices from the page and checks the arithmetic (item total equals the sum of prices, total equals item total plus tax), so it does not depend on hard-coded amounts.
+- `testIdAttribute` is set to `data-test` (the attribute Sauce Demo uses), so locators use `getByTestId`.
+
+**API**
+
+- **Client class.** Tests call `BookingClient` methods and never build URLs or headers themselves.
+- **Self-cleaning test data.** The `createBooking` fixture creates a booking through the API and deletes it after the test, because the practice service is shared with other people.
+- **Read-after-write checks.** Update and delete tests read the booking back to prove the change happened, not just that the response was successful.
+- **Negative cases.** A bad login returns no token, an update without a token is forbidden and leaves the data unchanged, and an unknown id returns 404.
 
 ## Requirements covered
 
@@ -63,14 +88,28 @@ docs/requirements.md          # user stories and acceptance criteria
 | AC-3.3 | Checkout is refused when the postal code is missing |
 | AC-3.4 | The overview item total equals the sum of item prices, and the total equals item total plus tax |
 | AC-3.5 | Finishing the order shows the confirmation |
+| AC-4.1 | The booking service is up |
+| AC-4.2 | Valid admin credentials return a token |
+| AC-4.3 | Bad credentials do not return a token |
+| AC-4.4 | Creating a booking returns an id and echoes the data |
+| AC-4.5 | A created booking can be read back |
+| AC-4.6 | A full update replaces the stored booking |
+| AC-4.7 | A partial update changes only the given fields |
+| AC-4.8 | Updating without a token is forbidden and changes nothing |
+| AC-4.9 | Deleting a booking removes it |
+| AC-4.10 | An unknown booking id returns 404 |
 
-These criteria were written from the observed behaviour of the public demo site, not from a supplied specification. See `docs/requirements.md`.
+These criteria were written from the observed behaviour of the public practice systems, not from supplied specifications. See `docs/requirements.md`.
+
+## Observed API behaviour
+
+Restful-Booker answers some calls in non-standard ways, and the tests encode what the service actually does: `ping` returns 201, creating a booking returns 200, deleting a booking returns 201, and a login with bad credentials returns 200 with a `reason` field instead of a token.
 
 ## A flaky test, and how it was fixed
 
 Repeating one checkout test in WebKit (`--repeat-each`) showed occasional failures where the page stayed on the "Your Information" step. The saved page snapshot showed the First Name box empty while the other two fields were filled, and the site correctly displayed "First Name is required". The first value typed right after the page loads was sometimes lost in WebKit.
 
-`CheckoutPage.fillInformation` now fills all three fields and confirms each holds its value, retrying the whole fill until it does. After the change, a 20-run repeat passed 20 of 20 and the full suite passed 42 of 42. The cause of the lost value was not investigated further.
+`CheckoutPage.fillInformation` now fills all three fields and confirms each holds its value, retrying the whole fill until it does. After the change, a 20-run repeat passed 20 of 20 and the full suite passed. The cause of the lost value was not investigated further.
 
 ## Run it
 
@@ -86,25 +125,27 @@ npx playwright show-report
 Useful variations:
 
 ```bash
-npx playwright test --project=chromium     # one browser
+npx playwright test --project=api          # API tests only
+npx playwright test --project=chromium     # UI tests in one browser
 npx playwright test --headed               # watch the browser
 npx playwright test --ui                   # interactive mode
 ```
 
-To point the tests at a different base URL (PowerShell):
+To point the tests at different targets (PowerShell):
 
 ```powershell
 $env:BASE_URL = "https://example.com"; npx playwright test
+$env:BOOKER_URL = "https://example.com"; npx playwright test --project=api
 ```
 
 ## Limitations
 
-- The tests depend on a public site that can change or be slow.
-- Every test that needs a logged-in shopper signs in through the UI. Reusing a saved session would be faster and would put less load on the site; this is not done yet.
+- Both systems are public practice sites that can change, be slow, or reset. The API is shared with other people; the tests clean up what they create, but another user's activity could still affect a run.
+- Every UI test that needs a logged-in shopper signs in through the UI. Reusing a saved session would be faster and would put less load on the site; this is not done yet.
 - Locators and message text are tied to the site's current markup. Error-message assertions match a distinctive part of the text, not the whole string.
-- Only UI behaviour is covered so far.
+- The API suite covers the booking lifecycle and basic authorization. It does not cover input validation or response schemas.
 
 ## Next
 
-- API tests against Restful-Booker in the same framework
-- Reuse a logged-in session across tests
+- Reuse a logged-in session across UI tests
+- Validate API response shapes and add input-validation cases
