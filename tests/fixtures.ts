@@ -3,7 +3,6 @@ import { LoginPage } from '../pages/LoginPage';
 import { InventoryPage } from '../pages/InventoryPage';
 import { CartPage } from '../pages/CartPage';
 import { CheckoutPage } from '../pages/CheckoutPage';
-import { USERS } from '../data/users';
 
 type Fixtures = {
   loginPage: LoginPage;
@@ -26,10 +25,10 @@ export const test = base.extend<Fixtures>({
   checkoutPage: async ({ page }, use) => {
     await use(new CheckoutPage(page));
   },
-  // Logs in as the standard user. Runs only in tests that ask for it.
-  loggedIn: async ({ loginPage, inventoryPage }, use) => {
-    await loginPage.goto();
-    await loginPage.login(USERS.standard.username, USERS.standard.password);
+  // The browser context already holds the signed-in session saved by
+  // tests/auth.setup.ts, so this fixture only opens the products page.
+  loggedIn: async ({ page, inventoryPage }, use) => {
+    await page.goto('/inventory.html');
     await inventoryPage.expectLoaded();
     await use();
   },

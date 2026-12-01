@@ -55,3 +55,19 @@ As an API client, I want to manage bookings so that reservations can be created,
 | AC-4.10 | An unknown booking id returns 404 | `tests/api/booking.spec.ts` |
 
 These criteria were written from the observed behaviour of the public practice API, not from a supplied specification.
+
+## US-5 Bookings API contract and validation
+
+As an API client, I want responses to keep a predictable shape and invalid requests to be refused, so that I can rely on the service.
+
+| ID | Acceptance criterion | Test |
+|---|---|---|
+| AC-5.1 | The booking list returns objects with numeric ids | `tests/api/booking-contract.spec.ts` |
+| AC-5.2 | A created booking's response has the documented shape and types | `tests/api/booking-contract.spec.ts` |
+| AC-5.3 | A booking read back has the documented shape and types | `tests/api/booking-contract.spec.ts` |
+| AC-5.4 | The booking list can be filtered by first name | `tests/api/booking-contract.spec.ts` |
+| AC-5.5 | A booking missing a required field is rejected | `tests/api/booking-contract.spec.ts` |
+| AC-5.6 | Deleting without a token is forbidden and keeps the booking | `tests/api/booking-contract.spec.ts` |
+| AC-5.7 | An invalid token is refused | `tests/api/booking-contract.spec.ts` |
+
+These criteria were written from the observed behaviour of the public practice API, not from a supplied specification.

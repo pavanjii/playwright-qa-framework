@@ -1,4 +1,5 @@
-﻿import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from '@playwright/test';
+import { AUTH_FILE } from './utils/auth';
 
 export default defineConfig({
   testDir: './tests',
@@ -18,9 +19,26 @@ export default defineConfig({
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'chromium', testIgnore: '**/api/**', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', testIgnore: '**/api/**', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', testIgnore: '**/api/**', use: { ...devices['Desktop Safari'] } },
+    // Signs in once and saves the session; the browser projects reuse it.
+    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    {
+      name: 'chromium',
+      testIgnore: ['**/api/**', '**/*.setup.ts'],
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Chrome'], storageState: AUTH_FILE },
+    },
+    {
+      name: 'firefox',
+      testIgnore: ['**/api/**', '**/*.setup.ts'],
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Firefox'], storageState: AUTH_FILE },
+    },
+    {
+      name: 'webkit',
+      testIgnore: ['**/api/**', '**/*.setup.ts'],
+      dependencies: ['setup'],
+      use: { ...devices['Desktop Safari'], storageState: AUTH_FILE },
+    },
     {
       name: 'api',
       testMatch: '**/api/**/*.spec.ts',

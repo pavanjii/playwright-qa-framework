@@ -1,4 +1,4 @@
-﻿import { APIRequestContext, APIResponse } from '@playwright/test';
+import { APIRequestContext, APIResponse } from '@playwright/test';
 import { ADMIN } from '../data/api';
 
 export type Booking = {
@@ -42,6 +42,15 @@ export class BookingClient {
 
   create(booking: Booking): Promise<APIResponse> {
     return this.request.post('/booking', { data: booking });
+  }
+
+  // Sends any payload as is, for tests that need an invalid booking.
+  createRaw(data: unknown): Promise<APIResponse> {
+    return this.request.post('/booking', { data });
+  }
+
+  list(params?: Record<string, string>): Promise<APIResponse> {
+    return this.request.get('/booking', { params });
   }
 
   get(id: number): Promise<APIResponse> {

@@ -1,6 +1,9 @@
 import { test, expect } from './fixtures';
 import { USERS } from '../data/users';
 
+// The login tests must start signed out, so they ignore the saved session.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 test.describe('US-1 Login', () => {
   test.beforeEach(async ({ loginPage }) => {
     await loginPage.goto();
