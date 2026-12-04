@@ -1,4 +1,4 @@
-![Playwright Tests](https://github.com/pavanjii/playwright-qa-framework/actions/workflows/playwright.yml/badge.svg)
+﻿![Playwright Tests](https://github.com/pavanjii/playwright-qa-framework/actions/workflows/playwright.yml/badge.svg)
 
 # Playwright QA framework (UI and API)
 
@@ -22,6 +22,8 @@ Every test is tied to an acceptance criterion in `docs/requirements.md`.
 | **Total** | **36** | **64 passing (about 1 minute locally, about 1.5 minutes in CI)** |
 
 CI: a GitHub Actions workflow runs the whole suite on every push and pull request (see the Actions tab and the badge above).
+
+![Playwright HTML report showing all tests passed](docs/images/playwright-report.png)
 
 ## Project layout
 
